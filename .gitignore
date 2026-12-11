@@ -113,3 +113,5 @@ Desktop.ini
 
 .claude/settings.local.json
 .worktrees/
+
+.vscode
