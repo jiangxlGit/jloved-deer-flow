@@ -1,0 +1,1873 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DeerFlow 2.0 多智能体后端精读与求职实战手册</title>
+  <style>
+    :root {
+      --bg-canvas: #f7f9fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #eef3f8;
+      --bg-code: #0f1b2d;
+      --ink-primary: #132030;
+      --ink-secondary: #34475b;
+      --ink-muted: #5a6d82;
+      --ink-code: #e6eef8;
+      --line-soft: #dde5ee;
+      --line-strong: #c2cfde;
+      --accent-cobalt: #1b56b8;
+      --accent-cobalt-soft: #e8f0fc;
+      --accent-emerald: #0f766e;
+      --accent-emerald-soft: #e6f6f4;
+      --accent-amber: #b45309;
+      --accent-amber-soft: #fef5e7;
+      --font-sans: system-ui, -apple-system, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      --font-mono: "JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, monospace;
+      --sidebar-w: 272px;
+      --radius-sm: 4px;
+      --radius-md: 8px;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      font-size: 16px;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: var(--font-sans);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: var(--accent-cobalt);
+      text-decoration: none;
+    }
+
+    a:hover {
+      text-decoration: underline;
+    }
+
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent-cobalt);
+      outline-offset: 2px;
+    }
+
+    /* 整体双栏工作台布局 */
+    .shell {
+      display: grid;
+      grid-template-columns: var(--sidebar-w) minmax(0, 1fr);
+      min-height: 100vh;
+    }
+
+    /* 左侧固定大纲与进度舱 */
+    .sidebar {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto;
+      background: var(--bg-surface);
+      border-right: 1px solid var(--line-soft);
+      padding: 28px 20px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+
+    .brand-block {
+      border-bottom: 1px solid var(--line-soft);
+      padding-bottom: 18px;
+    }
+
+    .brand-title {
+      font-size: 1.05rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      margin: 0 0 4px;
+      color: var(--ink-primary);
+    }
+
+    .brand-sub {
+      margin: 0;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      line-height: 1.45;
+    }
+
+    /* 进度仪表 */
+    .progress-box {
+      background: var(--bg-canvas);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-md);
+      padding: 14px;
+    }
+
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      margin-bottom: 8px;
+    }
+
+    .progress-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .progress-pct {
+      font-family: var(--font-mono);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent-cobalt);
+    }
+
+    .progress-track {
+      height: 8px;
+      background: var(--line-soft);
+      border-radius: 99px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent-cobalt);
+      transition: width 0.25s ease;
+    }
+
+    .progress-fill.complete {
+      background: var(--accent-emerald);
+    }
+
+    .progress-meta {
+      font-size: 0.8rem;
+      color: var(--ink-muted);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    /* 导航菜单 */
+    .nav-section-title {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      margin: 0 0 8px 6px;
+    }
+
+    .nav-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .nav-link {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.88rem;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-link:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+      text-decoration: none;
+    }
+
+    .nav-link.active {
+      background: var(--accent-cobalt-soft);
+      color: var(--accent-cobalt);
+      font-weight: 600;
+    }
+
+    .nav-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .nav-badge.done {
+      color: var(--accent-emerald);
+      font-weight: 600;
+    }
+
+    .sidebar-actions {
+      margin-top: auto;
+      padding-top: 16px;
+      border-top: 1px solid var(--line-soft);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .filter-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .btn-ghost {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink-secondary);
+      padding: 6px 10px;
+      border-radius: var(--radius-sm);
+      font-size: 0.8rem;
+      font-weight: 500;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn-ghost:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .btn-ghost.active {
+      background: var(--accent-cobalt);
+      border-color: var(--accent-cobalt);
+      color: #ffffff;
+    }
+
+    /* 主阅读区 */
+    .main {
+      padding: 40px 48px 96px;
+      max-width: 960px;
+      width: 100%;
+    }
+
+    /* 顶部手册抬头 */
+    .hero {
+      border-bottom: 2px solid var(--ink-primary);
+      padding-bottom: 28px;
+      margin-bottom: 36px;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--accent-cobalt);
+      background: var(--accent-cobalt-soft);
+      padding: 3px 10px;
+      border-radius: var(--radius-sm);
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      margin: 0 0 14px;
+      font-size: clamp(1.75rem, 3vw, 2.35rem);
+      font-weight: 800;
+      line-height: 1.22;
+      letter-spacing: -0.025em;
+      color: var(--ink-primary);
+    }
+
+    .hero-lead {
+      margin: 0 0 22px;
+      font-size: 1.02rem;
+      color: var(--ink-secondary);
+      max-width: 68ch;
+    }
+
+    .spec-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .spec-cell dt {
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-bottom: 2px;
+    }
+
+    .spec-cell dd {
+      margin: 0;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    /* 通用区块 */
+    .section {
+      margin-bottom: 52px;
+      scroll-margin-top: 24px;
+    }
+
+    .section-header {
+      margin-bottom: 18px;
+    }
+
+    .section-header h2 {
+      margin: 0 0 6px;
+      font-size: 1.4rem;
+      font-weight: 750;
+      letter-spacing: -0.015em;
+      color: var(--ink-primary);
+    }
+
+    .section-header p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: var(--ink-muted);
+      max-width: 72ch;
+    }
+
+    /* 快速启动命令面板 */
+    .quickstart-panel {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .cmd-row {
+      display: grid;
+      grid-template-columns: 210px minmax(0, 1fr) auto;
+      align-items: center;
+      gap: 14px;
+      padding: 13px 16px;
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .cmd-row:last-child {
+      border-bottom: none;
+    }
+
+    .cmd-desc {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--ink-primary);
+    }
+
+    .cmd-desc small {
+      display: block;
+      font-weight: 400;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      margin-top: 2px;
+    }
+
+    .cmd-code {
+      font-family: var(--font-mono);
+      font-size: 0.8rem;
+      background: var(--bg-code);
+      color: var(--ink-code);
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .copy-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-strong);
+      color: var(--ink-secondary);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: var(--radius-sm);
+      min-width: 66px;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .copy-btn:hover {
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+    }
+
+    .copy-btn.copied {
+      background: var(--accent-emerald);
+      border-color: var(--accent-emerald);
+      color: #ffffff;
+    }
+
+    /* 交互式 SVG 架构蓝图 */
+    .arch-frame {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-md);
+      padding: 18px 20px 14px;
+    }
+
+    .arch-caption {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+    }
+
+    .arch-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .arch-node {
+      cursor: pointer;
+    }
+
+    .arch-node rect {
+      transition: stroke 0.15s ease, fill 0.15s ease;
+    }
+
+    .arch-node:hover rect {
+      stroke: var(--accent-cobalt);
+      stroke-width: 2;
+      fill: var(--accent-cobalt-soft);
+    }
+
+    /* 6 周线性时间线 */
+    .timeline {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 28px;
+      padding-left: 28px;
+      border-left: 2px solid var(--line-strong);
+    }
+
+    .phase {
+      position: relative;
+      background: var(--bg-surface);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-md);
+      padding: 22px 24px;
+      scroll-margin-top: 24px;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .phase.flash-highlight {
+      border-color: var(--accent-cobalt);
+      box-shadow: 0 0 0 3px var(--accent-cobalt-soft);
+    }
+
+    .phase-marker {
+      position: absolute;
+      left: -41px;
+      top: 22px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: var(--bg-surface);
+      border: 2px solid var(--accent-cobalt);
+      color: var(--accent-cobalt);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .phase.phase-done .phase-marker {
+      background: var(--accent-emerald);
+      border-color: var(--accent-emerald);
+      color: #ffffff;
+    }
+
+    .phase-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+      margin-bottom: 10px;
+    }
+
+    .phase-title {
+      margin: 0;
+      font-size: 1.15rem;
+      font-weight: 750;
+      color: var(--ink-primary);
+    }
+
+    .phase-time {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-cobalt);
+      background: var(--accent-cobalt-soft);
+      padding: 3px 9px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+
+    .phase-goal {
+      margin: 0 0 16px;
+      font-size: 0.93rem;
+      color: var(--ink-secondary);
+      max-width: 72ch;
+    }
+
+    .phase-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 16px;
+    }
+
+    .sub-block-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink-muted);
+      margin: 0 0 8px;
+    }
+
+    /* 可勾选任务清单 */
+    .task-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-canvas);
+      border: 1px solid transparent;
+      font-size: 0.9rem;
+    }
+
+    .task-item.checked {
+      background: var(--accent-emerald-soft);
+      border-color: #bfe4df;
+    }
+
+    .task-item.checked .task-text {
+      color: var(--ink-muted);
+      text-decoration: line-through;
+    }
+
+    .task-item input[type="checkbox"] {
+      margin-top: 4px;
+      width: 16px;
+      height: 16px;
+      accent-color: var(--accent-emerald);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .task-label {
+      cursor: pointer;
+      flex: 1;
+    }
+
+    .code-inline {
+      font-family: var(--font-mono);
+      font-size: 0.82em;
+      background: var(--bg-subtle);
+      color: var(--ink-primary);
+      padding: 1px 5px;
+      border-radius: 3px;
+      word-break: break-all;
+    }
+
+    /* 源码定位表 */
+    .source-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      border-top: 1px solid var(--line-soft);
+    }
+
+    .source-list li {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 12px;
+      padding: 7px 0;
+      border-bottom: 1px solid var(--line-soft);
+      font-size: 0.85rem;
+    }
+
+    .source-path {
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+      color: var(--accent-cobalt);
+      word-break: break-all;
+    }
+
+    .source-note {
+      color: var(--ink-secondary);
+    }
+
+    /* 验证命令条 */
+    .verify-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-code);
+      color: var(--ink-code);
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-family: var(--font-mono);
+      font-size: 0.79rem;
+    }
+
+    .verify-bar code {
+      overflow-x: auto;
+      white-space: nowrap;
+    }
+
+    .verify-bar .copy-btn {
+      background: #1d2f49;
+      border-color: #344d70;
+      color: #e6eef8;
+      padding: 4px 9px;
+    }
+
+    .verify-bar .copy-btn.copied {
+      background: var(--accent-emerald);
+      border-color: var(--accent-emerald);
+      color: #ffffff;
+    }
+
+    /* 面试踩坑提示 */
+    .callout-amber {
+      background: var(--accent-amber-soft);
+      border-left: 3px solid var(--accent-amber);
+      padding: 10px 14px;
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      font-size: 0.87rem;
+      color: #6b3406;
+    }
+
+    .callout-amber strong {
+      color: #4f2504;
+    }
+
+    /* 简历级魔改项目 */
+    .project-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .project-item {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-soft);
+      border-left: 4px solid var(--accent-cobalt);
+      border-radius: var(--radius-md);
+      padding: 18px 22px;
+    }
+
+    .project-item h3 {
+      margin: 0 0 8px;
+      font-size: 1.05rem;
+      color: var(--ink-primary);
+    }
+
+    .project-item p {
+      margin: 0 0 10px;
+      font-size: 0.91rem;
+      color: var(--ink-secondary);
+    }
+
+    .star-box {
+      background: var(--bg-canvas);
+      border: 1px dashed var(--line-strong);
+      border-radius: var(--radius-sm);
+      padding: 10px 12px;
+      font-size: 0.86rem;
+      color: var(--ink-primary);
+    }
+
+    /* 面试题手风琴 */
+    .qa-list {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-md);
+      overflow: hidden;
+    }
+
+    .qa-item {
+      border-bottom: 1px solid var(--line-soft);
+    }
+
+    .qa-item:last-child {
+      border-bottom: none;
+    }
+
+    .qa-item summary {
+      list-style: none;
+      padding: 15px 18px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--ink-primary);
+    }
+
+    .qa-item summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .qa-item summary:hover {
+      background: var(--bg-canvas);
+    }
+
+    .qa-tag {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+      background: var(--bg-subtle);
+      padding: 2px 8px;
+      border-radius: var(--radius-sm);
+      white-space: nowrap;
+    }
+
+    .qa-body {
+      padding: 0 18px 16px;
+      font-size: 0.9rem;
+      color: var(--ink-secondary);
+      border-top: 1px solid var(--line-soft);
+      background: #fbfcfe;
+    }
+
+    .qa-body p {
+      margin: 12px 0 6px;
+    }
+
+    .qa-body ul {
+      margin: 6px 0 0;
+      padding-left: 20px;
+    }
+
+    .qa-body li {
+      margin-bottom: 4px;
+    }
+
+    /* 厂商切换速查表 */
+    .table-wrap {
+      background: var(--bg-surface);
+      border: 1px solid var(--line-soft);
+      border-radius: var(--radius-md);
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.87rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line-soft);
+      vertical-align: top;
+    }
+
+    th {
+      background: var(--bg-canvas);
+      color: var(--ink-secondary);
+      font-weight: 700;
+      font-size: 0.82rem;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .hidden-by-filter {
+      display: none !important;
+    }
+
+    /* 响应式适配 */
+    @media (max-width: 980px) {
+      .shell {
+        grid-template-columns: 1fr;
+      }
+
+      .sidebar {
+        position: static;
+        height: auto;
+        border-right: none;
+        border-bottom: 1px solid var(--line-soft);
+        padding: 20px;
+      }
+
+      .main {
+        padding: 28px 20px 64px;
+      }
+
+      .spec-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .cmd-row {
+        grid-template-columns: 1fr;
+        gap: 8px;
+      }
+
+      .source-list li {
+        grid-template-columns: 1fr;
+        gap: 3px;
+      }
+    }
+
+    /* 打印 / 导出 PDF 优化 */
+    @media print {
+      .sidebar, .copy-btn, .sidebar-actions {
+        display: none !important;
+      }
+      .shell {
+        display: block;
+      }
+      .main {
+        max-width: 100%;
+        padding: 0;
+      }
+      .phase, .project-item, .qa-list {
+        break-inside: avoid;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        transition: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <!-- 左侧导航与进度舱 -->
+    <aside class="sidebar" aria-label="学习目录与进度">
+      <div class="brand-block">
+        <p class="brand-title">DeerFlow 2.0 后端研习手册</p>
+        <p class="brand-sub">Python 多智能体源码精读与就业实战路线（零前端）</p>
+      </div>
+
+      <div class="progress-box">
+        <div class="progress-head">
+          <span class="progress-label">总学习进度</span>
+          <span class="progress-pct" id="totalPct">0%</span>
+        </div>
+        <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressRole">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-meta">
+          <span id="doneCounter">已完成 0 / 24 项</span>
+          <span>本地自动保存</span>
+        </div>
+      </div>
+
+      <nav aria-label="章节导航">
+        <p class="nav-section-title">核心章节</p>
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#quickstart"><span>本地快速启动</span></a></li>
+          <li><a class="nav-link" href="#architecture"><span>后端架构蓝图</span></a></li>
+          <li><a class="nav-link" href="#phase-1"><span>阶段 1：入口与主循环</span><span class="nav-badge" data-nav-phase="1">0/4</span></a></li>
+          <li><a class="nav-link" href="#phase-2"><span>阶段 2：上下文工程</span><span class="nav-badge" data-nav-phase="2">0/4</span></a></li>
+          <li><a class="nav-link" href="#phase-3"><span>阶段 3：多智能体编排</span><span class="nav-badge" data-nav-phase="3">0/4</span></a></li>
+          <li><a class="nav-link" href="#phase-4"><span>阶段 4：MCP / Skills / 沙箱</span><span class="nav-badge" data-nav-phase="4">0/4</span></a></li>
+          <li><a class="nav-link" href="#phase-5"><span>阶段 5：记忆与人工审批</span><span class="nav-badge" data-nav-phase="5">0/4</span></a></li>
+          <li><a class="nav-link" href="#phase-6"><span>阶段 6：魔改与评测</span><span class="nav-badge" data-nav-phase="6">0/4</span></a></li>
+          <li><a class="nav-link" href="#resume-projects"><span>简历级实战项目</span></a></li>
+          <li><a class="nav-link" href="#interview-qa"><span>高频面试题自测</span></a></li>
+          <li><a class="nav-link" href="#providers"><span>国产厂商 API 速查</span></a></li>
+        </ul>
+      </nav>
+
+      <div class="sidebar-actions">
+        <div class="filter-row" role="group" aria-label="任务筛选">
+          <button type="button" class="btn-ghost active" id="filterAll">显示全部</button>
+          <button type="button" class="btn-ghost" id="filterTodo">仅看待完成</button>
+        </div>
+        <button type="button" class="btn-ghost" id="exportBtn">复制 Markdown 进度报告</button>
+        <button type="button" class="btn-ghost" id="resetBtn">重置勾选进度</button>
+      </div>
+    </aside>
+
+    <!-- 右侧主阅读区 -->
+    <main class="main">
+      <header class="hero">
+        <span class="hero-kicker">Python Multi-Agent 后端就业路线</span>
+        <h1>DeerFlow 2.0 多智能体后端精读与求职实战计划</h1>
+        <p class="hero-lead">
+          跳过 Next.js 前端与重型容器编排，直接围绕 <code class="code-inline">backend/packages/harness/deerflow/</code> 与内嵌客户端
+          <code class="code-inline">DeerFlowClient</code>，用 6 周系统吃透 ReAct 进化版、上下文治理、Lead + Subagent 并行编排、MCP 协议、沙箱执行与自动化评测，并沉淀出可直接写入简历的后端改造项目。
+        </p>
+        <dl class="spec-strip">
+          <div class="spec-cell">
+            <dt>本地仓库路径</dt>
+            <dd>/Users/jloved-mini/git_repo/deer-flow</dd>
+          </div>
+          <div class="spec-cell">
+            <dt>运行时环境</dt>
+            <dd>CPython 3.12 + uv（纯后端）</dd>
+          </div>
+          <div class="spec-cell">
+            <dt>核心编排引擎</dt>
+            <dd>LangGraph 1.2 + MCP 1.30</dd>
+          </div>
+          <div class="spec-cell">
+            <dt>模型对接方式</dt>
+            <dd>国产厂商 OpenAI 兼容 API</dd>
+          </div>
+        </dl>
+      </header>
+
+      <!-- 1. 快速启动命令台 -->
+      <section class="section" id="quickstart">
+        <div class="section-header">
+          <h2>一、本地纯 Python 后端快速启动</h2>
+          <p>环境已通过 <code class="code-inline">uv sync --locked</code> 安装在 <code class="code-inline">backend/.venv</code>，以下所有命令均在项目根目录执行，无需启动前端与 Docker。</p>
+        </div>
+
+        <div class="quickstart-panel">
+          <div class="cmd-row">
+            <div class="cmd-desc">
+              离线环境体检
+              <small>无需 API Key，检查模型/Subagent/Skills</small>
+            </div>
+            <code class="cmd-code">uv run --no-sync --project backend python scripts/debug_agent.py --inspect</code>
+            <button type="button" class="copy-btn" data-copy="uv run --no-sync --project backend python scripts/debug_agent.py --inspect">复制</button>
+          </div>
+
+          <div class="cmd-row">
+            <div class="cmd-desc">
+              填入厂商 API Key
+              <small>编辑已 gitignore 的 .env 文件</small>
+            </div>
+            <code class="cmd-code">open -e /Users/jloved-mini/git_repo/deer-flow/.env</code>
+            <button type="button" class="copy-btn" data-copy="open -e /Users/jloved-mini/git_repo/deer-flow/.env">复制</button>
+          </div>
+
+          <div class="cmd-row">
+            <div class="cmd-desc">
+              单轮多智能体调试
+              <small>默认启用 Subagent 并行委派</small>
+            </div>
+            <code class="cmd-code">uv run --no-sync --project backend python scripts/debug_agent.py --plan --prompt "请拆解两个并行子任务检查当前目录文件与Python环境并总结"</code>
+            <button type="button" class="copy-btn" data-copy='uv run --no-sync --project backend python scripts/debug_agent.py --plan --prompt "请拆解两个并行子任务检查当前目录文件与Python环境并总结"'>复制</button>
+          </div>
+
+          <div class="cmd-row">
+            <div class="cmd-desc">
+              多轮交互调试终端
+              <small>带 MemorySaver 上下文持久化</small>
+            </div>
+            <code class="cmd-code">uv run --no-sync --project backend python scripts/debug_agent.py --plan</code>
+            <button type="button" class="copy-btn" data-copy="uv run --no-sync --project backend python scripts/debug_agent.py --plan">复制</button>
+          </div>
+
+          <div class="cmd-row">
+            <div class="cmd-desc">
+              零费用离线单测断点
+              <small>在 IDE 中直接单步跟进 Subagent 执行器</small>
+            </div>
+            <code class="cmd-code">uv run --no-sync --project backend pytest backend/tests/test_subagent_executor.py -q</code>
+            <button type="button" class="copy-btn" data-copy="uv run --no-sync --project backend pytest backend/tests/test_subagent_executor.py -q">复制</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. 交互式后端架构蓝图 -->
+      <section class="section" id="architecture">
+        <div class="section-header">
+          <h2>二、DeerFlow 2.0 后端核心架构蓝图</h2>
+          <p>点击图中任意模块，自动定位到对应的源码精读阶段。重点关注单向依赖边界：<code class="code-inline">app.*</code> 调用 <code class="code-inline">deerflow.*</code>，但核心框架 <code class="code-inline">deerflow.*</code> 永远不反向依赖业务网关。</p>
+        </div>
+
+        <div class="arch-frame">
+          <div class="arch-caption">
+            <span>执行链路：进程内调试脚本 → Harness 核心引擎 → 子系统协同</span>
+            <span>点击蓝色模块跳转学习阶段</span>
+          </div>
+          <svg class="arch-svg" viewBox="0 0 860 360" role="img" aria-label="DeerFlow 2.0 纯 Python 后端架构图">
+            <defs>
+              <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                <path d="M 0 1 L 10 5 L 0 9 z" fill="#64748b" />
+              </marker>
+            </defs>
+
+            <!-- 背景分层区域 -->
+            <rect x="10" y="10" width="840" height="340" rx="8" fill="#f7f9fb" stroke="#dde5ee" />
+            <text x="24" y="34" font-size="12" font-weight="700" fill="#5a6d82">backend/packages/harness/deerflow（独立可发布的纯 Python Agent 运行时）</text>
+
+            <!-- 入口层 -->
+            <g class="arch-node" data-jump="phase-1" tabindex="0">
+              <rect x="28" y="54" width="180" height="68" rx="6" fill="#ffffff" stroke="#1b56b8" stroke-width="1.5" />
+              <text x="40" y="79" font-size="13" font-weight="700" fill="#132030">DeerFlowClient</text>
+              <text x="40" y="98" font-size="11" fill="#5a6d82">scripts/debug_agent.py</text>
+              <text x="40" y="113" font-size="11" fill="#1b56b8">client.py · 进程内入口</text>
+            </g>
+
+            <!-- Lead Agent 工厂 -->
+            <g class="arch-node" data-jump="phase-1" tabindex="0">
+              <rect x="248" y="54" width="210" height="68" rx="6" fill="#ffffff" stroke="#1b56b8" stroke-width="1.5" />
+              <text x="260" y="79" font-size="13" font-weight="700" fill="#132030">Lead Agent (LangGraph)</text>
+              <text x="260" y="98" font-size="11" fill="#5a6d82">make_lead_agent() · ReAct 核心</text>
+              <text x="260" y="113" font-size="11" fill="#1b56b8">agents/lead_agent/agent.py</text>
+            </g>
+
+            <!-- Middleware 拦截链 -->
+            <g class="arch-node" data-jump="phase-2" tabindex="0">
+              <rect x="498" y="54" width="330" height="68" rx="6" fill="#ffffff" stroke="#1b56b8" stroke-width="1.5" />
+              <text x="510" y="79" font-size="13" font-weight="700" fill="#132030">Middleware 治理链（Context Engineering）</text>
+              <text x="510" y="98" font-size="11" fill="#5a6d82">Summarization · ContextBudget · LoopDetection</text>
+              <text x="510" y="113" font-size="11" fill="#1b56b8">agents/middlewares/* · 防死循环与上下文压缩</text>
+            </g>
+
+            <!-- 连线：上层主干 -->
+            <line x1="208" y1="88" x2="244" y2="88" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="458" y1="88" x2="494" y2="88" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />
+
+            <!-- 中层：核心多智能体子图 -->
+            <g class="arch-node" data-jump="phase-3" tabindex="0">
+              <rect x="28" y="158" width="400" height="82" rx="6" fill="#e8f0fc" stroke="#1b56b8" stroke-width="2" />
+              <text x="42" y="184" font-size="13.5" font-weight="700" fill="#132030">SubagentExecutor（多智能体并行编排核心）</text>
+              <text x="42" y="204" font-size="11.5" fill="#34475b">独立 Child Graph 上下文隔离 · 并发配额与排队 · 结构化回传契约</text>
+              <text x="42" y="224" font-size="11" fill="#1b56b8">subagents/executor.py · capacity.py · context_snapshot.py</text>
+            </g>
+
+            <!-- 中层右侧：持久化与人工介入 -->
+            <g class="arch-node" data-jump="phase-5" tabindex="0">
+              <rect x="458" y="158" width="370" height="82" rx="6" fill="#ffffff" stroke="#0f766e" stroke-width="1.5" />
+              <text x="472" y="184" font-size="13.5" font-weight="700" fill="#132030">Memory（DeerMem）+ Checkpointer + HITL</text>
+              <text x="472" y="204" font-size="11.5" fill="#34475b">线程级状态快照 · 跨会话记忆提取 · 澄清与工具审批策略</text>
+              <text x="472" y="224" font-size="11" fill="#0f766e">agents/memory/backends/deermem · interaction_policy.py</text>
+            </g>
+
+            <!-- 下层三大扩展基础设施 -->
+            <g class="arch-node" data-jump="phase-4" tabindex="0">
+              <rect x="28" y="268" width="252" height="64" rx="6" fill="#ffffff" stroke="#5a6d82" stroke-width="1.4" />
+              <text x="42" y="292" font-size="13" font-weight="700" fill="#132030">MCP 工具协议层</text>
+              <text x="42" y="310" font-size="11" fill="#5a6d82">stdio / HTTP SSE 动态工具发现</text>
+              <text x="42" y="324" font-size="10.5" fill="#1b56b8">mcp/tools.py · session_pool.py</text>
+            </g>
+
+            <g class="arch-node" data-jump="phase-4" tabindex="0">
+              <rect x="304" y="268" width="252" height="64" rx="6" fill="#ffffff" stroke="#5a6d82" stroke-width="1.4" />
+              <text x="318" y="292" font-size="13" font-weight="700" fill="#132030">渐进式 Skills 系统</text>
+              <text x="318" y="310" font-size="11" fill="#5a6d82">SKILL.md 按需加载与安全扫描</text>
+              <text x="318" y="324" font-size="10.5" fill="#1b56b8">skills/catalog.py · describe.py</text>
+            </g>
+
+            <g class="arch-node" data-jump="phase-4" tabindex="0">
+              <rect x="580" y="268" width="248" height="64" rx="6" fill="#ffffff" stroke="#5a6d82" stroke-width="1.4" />
+              <text x="594" y="292" font-size="13" font-weight="700" fill="#132030">Sandbox 隔离执行层</text>
+              <text x="594" y="310" font-size="11" fill="#5a6d82">LocalSandbox（本地）/ AIO（容器）</text>
+              <text x="594" y="324" font-size="10.5" fill="#1b56b8">sandbox/local/local_sandbox.py</text>
+            </g>
+
+            <!-- 纵向连接线 -->
+            <line x1="353" y1="122" x2="353" y2="154" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="650" y1="122" x2="650" y2="154" stroke="#64748b" stroke-width="1.5" marker-end="url(#arrow)" />
+            <line x1="154" y1="240" x2="154" y2="264" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" />
+            <line x1="380" y1="240" x2="410" y2="264" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" />
+            <line x1="650" y1="240" x2="680" y2="264" stroke="#64748b" stroke-width="1.4" marker-end="url(#arrow)" />
+          </svg>
+        </div>
+      </section>
+
+      <!-- 3. 6 周渐进式学习路径 -->
+      <section class="section" id="roadmap">
+        <div class="section-header">
+          <h2>三、6 周源码精读与工程实操路径</h2>
+          <p>每个阶段对应国内 AI Agent 后端岗位的一块核心考察维度。建议每周投入 10–12 小时，坚持“先跑单测/调试脚本 → 打断点看运行时对象 → 笔记画流程图”的节奏。</p>
+        </div>
+
+        <div class="timeline">
+          <!-- 阶段 1 -->
+          <article class="phase" id="phase-1" data-phase="1">
+            <div class="phase-marker">1</div>
+            <div class="phase-top">
+              <h3 class="phase-title">阶段 1：跑通纯后端入口，看透 ReAct 进化版主循环</h3>
+              <span class="phase-time">第 1 周</span>
+            </div>
+            <p class="phase-goal">
+              打破“框架黑盒感”：从 <code class="code-inline">scripts/debug_agent.py</code> 切入，单步跟踪一次请求如何完成配置解析、模型工厂实例化、System Prompt 组装、LangGraph 编译以及工具调用异常修复。
+            </p>
+            <div class="phase-grid">
+              <div>
+                <p class="sub-block-title">实操与精读打卡</p>
+                <ul class="task-list">
+                  <li class="task-item">
+                    <input type="checkbox" id="t1-1" data-task="t1-1" />
+                    <label class="task-label" for="t1-1"><span class="task-text">配好 <code class="code-inline">.env</code> 中任一国产厂商 API Key，运行 <code class="code-inline">debug_agent.py</code> 跑通单轮与多轮对话，观察终端输出事件流。</span></label>
+                  </li>
+                  <li class="task-item">
+                    <input type="checkbox" id="t1-2" data-task="t1-2" />
+                    <label class="task-label" for="t1-2"><span class="task-text">精读 <code class="code-inline">DeerFlowClient.stream()</code> 与 <code class="code-inline">_stream_turn()</code>，理解 LangGraph 的 <code class="code-inline">["values", "messages", "custom"]</code> 三路流聚合机制。</span></label>
+                  </li>
+                  <li class="task-item">
+                    <input type="checkbox" id="t1-3" data-task="t1-3" />
+                    <label class="task-label" for="t1-3"><span class="task-text">断点跟进 <code class="code-inline">make_lead_agent()</code> 与 <code class="code-inline">build_middlewares()</code>，画出 Lead Agent 从 Prompt 拼装到图编译的完整顺序图。</span></label>
+                  </li>
+                  <li class="task-item">
+                    <input type="checkbox" id="t1-4" data-task="t1-4" />
+                    <label class="task-label" for="t1-4"><span class="task-text">阅读 <code class="code-inline">LoopDetectionMiddleware</code> 与 <code class="code-inline">DanglingToolCallMiddleware</code>，总结生产级 ReAct 如何防死循环、防孤立 ToolCall 破坏历史消息。</span></label>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <p class="sub-block-title">必读源码定位</p>
+                <ul class="source-list">
+                  <li><span class="source-path">backend/packages/harness/deerflow/client.py</span><span class="source-note">内嵌客户端、流式事件归一化、Token 累加对账</span></li>
+                  <li><span class="source-path">backend/packages/harness/deerflow/agents/lead_agent/agent.py</span><span class="source-note">build_middlewares() 与 _make_lead_agent() 核心装配</span></li>
+                  <li><span class="source-path">backend/packages/harness/deerflow/agents/lead_agent/prompt.py</span><span class="source-note">动态系统提示词组装（日期、技能、记忆、工具提示）</span></li>
+                  <li><span class="source-path">backend/packages/harness/deerflow/agents/middlewares/loop_detection_middleware.py</span><span class="source-note">重复工具调用环路检测与熔断</span></li>
+                  <li><span class="source-path">backend/packages/harness/deerflow/agents/middlewares/dangling_tool_call_middleware.py</span><span class="source-note">工具调用中断后的消息历史自愈补丁</span></li>
+                </ul>
+              </div>
+
+              <div class="verify-bar">
+                <code>uv run --no-sync --project backend pytest backend/tests/test_client.py backend/tests/test_loop_detection_middleware.py backend/tests/test_dangling_tool_call_middleware.py -q</code>
+                <button type="button" class="copy-btn" data-copy="uv run --no-sync --project backend pytest backend/tests/test_client.py backend/tests/test_loop_detection_middleware.py backend/tests/test_dangling_tool_call_middleware.py -q">复制</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 阶段 2 -->
+          <article class="phase" id="phase-2" data-phase="2">
+            <div class="phase-marker">2</div>
+            <div class="phase-top">
+              <h3 class="phase-title">阶段 2：吃透 Context Engineering（上下文预算、摘要与规划）</h3>
+              <span class="phase-time">第 2 周</span>
+            </div>
+            <p class="phase-goal">
+              2026 年面试最拉开差距的不是 Prompt 技巧，而是“长程任务跑 30 轮不爆窗、不失忆、不烧钱”的工程治理能力。这一周重点拆解 DeerFlow 的中间件切面设计。
+            </p>
+            <div class="phase-grid">
+              <div>
+                <p class="sub-block-title">实操与精读打卡</p>
+                <ul class="task-list">
+                  <li class="task-item">
+                    <input type="checkbox" id="t2-1" data-task="t2-1" />
+                    <label class="task-label" for="t2-1"><span class="task-text">精读 <code class="code-inline">DeerFlowSummarizationMiddleware</code>，理解基于 token / 窗口比例（fraction）触发历史摘要压缩的时机与边界保护。</span></label>
+                  </li>
+                  <li class="task-item">
+                    <input type="checkbox" id="t2-2" data-task="t2-2" />
+                    <label class="task-label" for="t2-2"><span class="task-text">精读 <code class="code-inline">ContextBudgetMiddleware</code> 与 <code class="code-inline">TokenUsageMiddleware</code>，看清预算预警（warn）与硬停止（hard_stop 剥离 tool_calls）如何落地。</span></label>
+                  </li>
+                  <li class="task-item">
+                    <input type="checkbox" id="t2-3" data-task="t2-3" />
+                    <label class="task-label" for="t2-3"><span class="task-text">用 <code class="code-inline">--plan</code> 启动调试脚本，单步跟踪 <code class="code-inline">TodoMiddleware</code>，对比纯 ReAct 与 Plan-and-Execute（Todo 列表状态维护）的行为差异。</span></label>
+                  </li>
+                  <li class="task-item">
+                    <input type="checkbox" id="t2-4" data-task="t2-4" />
+                    <label class="task-label" for="t2-4"><span class="task-text">阅读 <code class="code-inline">tool_declarations.py</code> 与 <code class="code-inline">deferred_tool_filter_middleware.py</code>，掌握“大量工具时如何按需延迟加载（Deferred Loading）”省 Token。</span></label>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <p class="sub-block-title">必读源码定位</p>
+                <ul class="source-list">
+                  <li><span class="source-path">backend/packages/harness/deerflow/agents/middlewares/summarization_middleware.py</span><span class="source-note">长上下文自动摘要与消息裁剪</span></li>
+                  <li><span class="source-path">backend/packages/harness/deerflow/agents/middlewares/context_budget_middleware.py</span><span class="source-note">上下文预算阈值预警与硬停机制</span></li>
+                  <li><span class="source-path">backend/packages/harness/deerflow/agents/middlewares/todo_middleware.py</span><span class="source-note">Plan Mode 下的任务清单追踪中间件</span></li>
+                  <li><span class="source-path">backend/packages/harness/deerflow/agents/middlewares/token_usage_middleware.py</span><span class="source-note">主代理 + 已完成子代理的 Token 账单归集</span></li>
+                </ul>
+              </div>
+
+              <div class="verify-bar">
+                <code>uv run --no-sync --project backend pytest backend/tests/test_context_budget_middleware.py backend/tests/test_deferred_filter_middleware.py backend/tests/test_client_stream_usage.py -q</code>
+                <button type="button" class="copy-btn" data-copy="uv run --no-sync --project backend pytest backend/tests/test_context_budget_middleware.py backend/tests/test_deferred_filter_middleware.py backend/tests/test_client_stream_usage.py -q">复制</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 阶段 3 -->
+          <article class="phase" id="phase-3" data-phase="3">
+            <div class="phase-marker">3</div>
+            <div class="phase-top">
+              <h3 class="phase-title">阶段 3：核心攻关 — Multi-Agent 子智能体并行编排与隔离</h3>
+              <span class="phase-time">第 3 周（核心）</span>
+            </div>
+            <p class="phase-goal">
+              这是你主打“Python 多智能体”求职方向的绝对核心。彻底搞懂 Lead Agent 如何通过 <code class="code-inline">task</code> 工具派发并行 Subagent、如何隔离上下文与沙箱、如何做并发排队和成本封顶。
+            </p>
+            <div class="phase-grid">
+              <div>
+                <p class="sub-block-title">实操与精读打卡</p>
+                <ul class="task-list">
+                  <li class="task-item">
+                    <input type="checkbox" id="t3-1" data-task="t3-1" />
+                    <label class="task-label" for="t3-1"><span class="task-text">精读 <code class="code-inline">SubagentExecutor</code>（<code class="code-inline">execute</code> 与 <code class="code-inline">execute_async</code>），搞清楚父线程如何通过独立事件循环与子图隔离运行多个子代理。</span></label>
+                  </li>
+                  <li class="task-item">
+                    <input type="checkbox" id="t3-2" data-task="t3-2" />
+                    <label class="task-label" for="t3-2"><span class="task-text">精读 <code class="code-inline">context_snapshot.py</code> 与 <code class="code-inline">report_contract.py</code>，理解“父上下文只传精简快照 + 子代理按结构化验收契约回传”的防污染设计。</span></label>
+                  </li>
+                  <li class="task-item">
+                    <input type="checkbox" id="t3-3" data-task="t3-3" />
+                    <label class="task-label" for="t3-3"><span class="task-text">精读 <code class="code-inline">capacity.py</code>、<code class="code-inline">subagent_limit_middleware.py</code> 与 <code class="code-inline">batch_runtime.py</code>，掌握并发槽位、队列超时、单次运行总派发数上限与超时取消。</span></label>
+                  </li>
+                  <li class="task-item">
+                    <input type="checkbox" id="t3-4" data-task="t3-4" />
+                    <label class="task-label" for="t3-4"><span class="task-text">实战：在 <code class="code-inline">config.yaml</code> 的 <code class="code-inline">subagents.custom_agents</code> 中注册一个自定义专家角色（如 <code class="code-inline">code_reviewer</code>），并为它指定低价模型跑通异构协同。</span></label>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <p class="sub-block-title">必读源码定位</p>
+                <ul class="source-list">
+                  <li><span class="source-path">backend/packages/harness/deerflow/subagents/executor.py</span><span class="source-note">SubagentExecutor 异步派发、超时终止、异常收敛</span></li>
+                  <li><span class="source-path">backend/packages/harness/deerflow/subagents/context_snapshot.py</span><span class="source-note">父子上下文隔离与必要上下文切片注入</span></li>
+                  <li><span class="source-path">backend/packages/harness/deerflow/subagents/report_contract.py</span><span class="source-note">子代理结构化交付契约与验收标准校验</span></li>
+                  <li><span class="source-path">backend/packages/harness/deerflow/subagents/capacity.py</span><span class="source-note">全局/租户级并发配额控制与排队策略</span></li>
+                  <li><span class="source-path">examples/deerflow-extension-agent-teams/</span><span class="source-note">扩展阅读：进阶多智能体团队共享状态实现</span></li>
+                </ul>
+              </div>
+
+              <div class="callout-amber">
+                <strong>面试高亮考点：</strong>当面试官问“多智能体怎么防止上下文爆炸和失控”时，直接拿出 DeerFlow 的三板斧作答：<strong>① Child Graph 上下文隔离 + Snapshot 切片；② SubagentLimitMiddleware 并发与总数双重护栏；③ Token 封顶触发 <code class="code-inline">token_capped</code> 优雅收敛。</strong>
+              </div>
+
+              <div class="verify-bar">
+                <code>uv run --no-sync --project backend pytest backend/tests/test_subagent_executor.py backend/tests/test_subagent_context_snapshot.py backend/tests/test_subagent_capacity.py backend/tests/test_subagent_limit_middleware.py -q</code>
+                <button type="button" class="copy-btn" data-copy="uv run --no-sync --project backend pytest backend/tests/test_subagent_executor.py backend/tests/test_subagent_context_snapshot.py backend/tests/test_subagent_capacity.py backend/tests/test_subagent_limit_middleware.py -q">复制</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 阶段 4 -->
+          <article class="phase" id="phase-4" data-phase="4">
+            <div class="phase-marker">4</div>
+            <div class="phase-top">
+              <h3 class="phase-title">阶段 4：工具解耦（MCP）、渐进式 Skills 与 Sandbox 沙箱</h3>
+              <span class="phase-time">第 4 周</span>
+            </div>
+            <p class="phase-goal">
+              掌握现代 Agent 三大外围基础设施：如何用 MCP 统一接入外部工具、如何用 Skills 解耦业务 SOP、以及如何通过沙箱安全地执行代码和文件操作。
+            </p>
+            <div class="phase-grid">
+              <div>
+                <p class="sub-block-title">实操与精读打卡</p>
+                <ul class="task-list">
+                  <li class="task-item">
+                    <input type="checkbox" id="t4-1" data-task="t4-1" />
+                    <label class="task-label" for="t4-1"><span class="task-text">精读 <code class="code-inline">mcp/tools.py</code>、<code class="code-inline">mcp/session_pool.py</code> 与 <code class="code-inline">mcp/lifecycle.py</code>，理解 stdio / HTTP SSE 长连接复用、超时清理与动态工具包装。</span></label>
+                  </li>
+                  <li class="task-item">
+                    <input type="checkbox" id="t4-2" data-task="t4-2" />
+                    <label class="task-label" for="t4-2"><span class="task-text">精读 <code class="code-inline">mcp/tasks/runtime.py</code>，了解长耗时异步 MCP 任务（提交 → 轮询状态 → 取消）如何不阻塞主 Agent 循环。</span></label>
+                  </li>
+                  <li class="task-item">
+                    <input type="checkbox" id="t4-3" data-task="t4-3" />
+                    <label class="task-label" for="t4-3"><span class="task-text">精读 <code class="code-inline">skills/catalog.py</code> 与 <code class="code-inline">skills/describe.py</code>，理解渐进式披露（先给目录摘要，命中后再加载完整 <code class="code-inline">SKILL.md</code>）。</span></label>
+                  </li>
+                  <li class="task-item">
+                    <input type="checkbox" id="t4-4" data-task="t4-4" />
+                    <label class="task-label" for="t4-4"><span class="task-text">精读 <code class="code-inline">sandbox/local/local_sandbox.py</code> 与 <code class="code-inline">sandbox/lease.py</code>，理解虚拟路径映射、文件锁与命令输出截断策略。</span></label>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <p class="sub-block-title">必读源码定位</p>
+                <ul class="source-list">
+                  <li><span class="source-path">backend/packages/harness/deerflow/mcp/tools.py</span><span class="source-note">MCP 工具发现、路由提示与 LangChain Tool 适配</span></li>
+                  <li><span class="source-path">backend/packages/harness/deerflow/mcp/session_pool.py</span><span class="source-note">MCP 会话池管理与连接生命周期控制</span></li>
+                  <li><span class="source-path">backend/packages/harness/deerflow/skills/describe.py</span><span class="source-note">Skill 按需检索与描述注入构建</span></li>
+                  <li><span class="source-path">backend/packages/harness/deerflow/sandbox/local/local_sandbox.py</span><span class="source-note">本地沙箱实现、命令超时与中间截断（head+tail）</span></li>
+                </ul>
+              </div>
+
+              <div class="verify-bar">
+                <code>uv run --no-sync --project backend pytest backend/tests/test_mcp_cache.py backend/tests/test_mcp_lifecycle.py -q</code>
+                <button type="button" class="copy-btn" data-copy="uv run --no-sync --project backend pytest backend/tests/test_mcp_cache.py backend/tests/test_mcp_lifecycle.py -q">复制</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 阶段 5 -->
+          <article class="phase" id="phase-5" data-phase="5">
+            <div class="phase-marker">5</div>
+            <div class="phase-top">
+              <h3 class="phase-title">阶段 5：状态持久化、长期记忆（DeerMem）与人工审批（HITL）</h3>
+              <span class="phase-time">第 5 周</span>
+            </div>
+            <p class="phase-goal">
+              企业级 Agent 与玩具 Demo 的分水岭：服务重启能续跑、跨会话记得用户偏好、涉及敏感操作能暂停等待人工批准。
+            </p>
+            <div class="phase-grid">
+              <div>
+                <p class="sub-block-title">实操与精读打卡</p>
+                <ul class="task-list">
+                  <li class="task-item">
+                    <input type="checkbox" id="t5-1" data-task="t5-1" />
+                    <label class="task-label" for="t5-1"><span class="task-text">把 <code class="code-inline">scripts/debug_agent.py</code> 的 <code class="code-inline">MemorySaver</code> 替换成 <code class="code-inline">SqliteSaver</code>，实测退出进程后使用相同 <code class="code-inline">--thread</code> 恢复历史上下文。</span></label>
+                  </li>
+                  <li class="task-item">
+                    <input type="checkbox" id="t5-2" data-task="t5-2" />
+                    <label class="task-label" for="t5-2"><span class="task-text">精读 <code class="code-inline">agents/memory/backends/deermem/</code> 下的检索（<code class="code-inline">retrieval.py</code>）、异步更新队列（<code class="code-inline">queue.py</code>）与淘汰（<code class="code-inline">eviction.py</code>）。</span></label>
+                  </li>
+                  <li class="task-item">
+                    <input type="checkbox" id="t5-3" data-task="t5-3" />
+                    <label class="task-label" for="t5-3"><span class="task-text">精读 <code class="code-inline">agents/interaction_policy.py</code>、<code class="code-inline">clarification_middleware.py</code> 与 <code class="code-inline">backend/docs/RUN_INTERACTION_POLICY.md</code>，吃透 HITL 工具审批与防伪造上下文边界。</span></label>
+                  </li>
+                  <li class="task-item">
+                    <input type="checkbox" id="t5-4" data-task="t5-4" />
+                    <label class="task-label" for="t5-4"><span class="task-text">了解事件循环防阻塞治理：运行 <code class="code-inline">blocking_io</code> 测试套件，理解为什么高并发异步 Python Agent 严禁在协程里做同步磁盘/网络 IO。</span></label>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <p class="sub-block-title">必读源码定位</p>
+                <ul class="source-list">
+                  <li><span class="source-path">backend/packages/harness/deerflow/agents/memory/backends/deermem/deermem/core/</span><span class="source-note">记忆抽取、相关性检索、异步队列与淘汰机制</span></li>
+                  <li><span class="source-path">backend/packages/harness/deerflow/agents/middlewares/clarification_middleware.py</span><span class="source-note">澄清打断（ask_clarification）与挂起恢复</span></li>
+                  <li><span class="source-path">backend/packages/harness/deerflow/agents/interaction_policy.py</span><span class="source-note">交互式 / 非交互式运行策略与工具审批控制</span></li>
+                  <li><span class="source-path">backend/docs/RUN_INTERACTION_POLICY.md</span><span class="source-note">官方 HITL 审批协议与信任边界设计文档</span></li>
+                </ul>
+              </div>
+
+              <div class="verify-bar">
+                <code>uv run --no-sync --project backend pytest backend/tests/test_memory_middleware.py backend/tests/test_clarification_middleware.py backend/tests/blocking_io/test_subagent_checkpoints_offloop.py -q</code>
+                <button type="button" class="copy-btn" data-copy="uv run --no-sync --project backend pytest backend/tests/test_memory_middleware.py backend/tests/test_clarification_middleware.py backend/tests/blocking_io/test_subagent_checkpoints_offloop.py -q">复制</button>
+              </div>
+            </div>
+          </article>
+
+          <!-- 阶段 6 -->
+          <article class="phase" id="phase-6" data-phase="6">
+            <div class="phase-marker">6</div>
+            <div class="phase-top">
+              <h3 class="phase-title">阶段 6：简历级二次开发 + 可观测与自动化评测（Eval）</h3>
+              <span class="phase-time">第 6 周（求职冲刺）</span>
+            </div>
+            <p class="phase-goal">
+              把“读过开源代码”转化为“有数据、有架构决策、有压测/评测结果”的强竞争力简历项目，并完成面试表达打磨。
+            </p>
+            <div class="phase-grid">
+              <div>
+                <p class="sub-block-title">实操与精读打卡</p>
+                <ul class="task-list">
+                  <li class="task-item">
+                    <input type="checkbox" id="t6-1" data-task="t6-1" />
+                    <label class="task-label" for="t6-1"><span class="task-text">完成下方“简历级实战项目”中的至少 2 项独立改造，每项都配齐对应的离线 <code class="code-inline">pytest</code> 回归用例。</span></label>
+                  </li>
+                  <li class="task-item">
+                    <input type="checkbox" id="t6-2" data-task="t6-2" />
+                    <label class="task-label" for="t6-2"><span class="task-text">精读 <code class="code-inline">tracing/</code> 与 <code class="code-inline">trace_context.py</code>，搞懂为什么所有图内子模型调用必须传 <code class="code-inline">attach_tracing=False</code> 避免重复 Span。</span></label>
+                  </li>
+                  <li class="task-item">
+                    <input type="checkbox" id="t6-3" data-task="t6-3" />
+                    <label class="task-label" for="t6-3"><span class="task-text">基于 <code class="code-inline">DeerFlowClient</code> 编写 20 条评测集脚本，对比单模型 vs 主从异构模型（强推理 Lead + 轻量执行 Subagent）的成功率、平均耗时与 Token 成本。</span></label>
+                  </li>
+                  <li class="task-item">
+                    <input type="checkbox" id="t6-4" data-task="t6-4" />
+                    <label class="task-label" for="t6-4"><span class="task-text">把下方 10 道高频面试题脱稿口述演练一遍，每道题能落到具体类名、数据结构和真实权衡取舍。</span></label>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <p class="sub-block-title">必读源码定位</p>
+                <ul class="source-list">
+                  <li><span class="source-path">backend/packages/harness/deerflow/trace_context.py</span><span class="source-note">ContextVar 级全链路 Trace ID 跨协程/子代理透传</span></li>
+                  <li><span class="source-path">backend/packages/harness/deerflow/tracing/</span><span class="source-note">Langfuse / LangSmith 回调构建与属性透传</span></li>
+                  <li><span class="source-path">backend/tests/test_client_langfuse_metadata.py</span><span class="source-note">验证追踪元数据正确绑定的测试范例</span></li>
+                </ul>
+              </div>
+
+              <div class="verify-bar">
+                <code>uv run --no-sync --project backend pytest backend/tests/test_client_langfuse_metadata.py backend/tests/test_harness_boundary.py -q</code>
+                <button type="button" class="copy-btn" data-copy="uv run --no-sync --project backend pytest backend/tests/test_client_langfuse_metadata.py backend/tests/test_harness_boundary.py -q">复制</button>
+              </div>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 4. 简历级实战项目 -->
+      <section class="section" id="resume-projects">
+        <div class="section-header">
+          <h2>四、3 个高含金量纯后端魔改任务（直接写进简历）</h2>
+          <p>面试官对“克隆并跑通开源项目”无感，但对“在生产级多智能体框架上做过可量化改造”极其买账。建议至少做深其中 2 个。</p>
+        </div>
+
+        <div class="project-list">
+          <div class="project-item">
+            <h3>改造 1：自研业务 MCP Server + 混合检索（BM25 + 向量）工具接入</h3>
+            <p>
+              用官方 <code class="code-inline">mcp</code> SDK 编写一个本地 stdio MCP Server（例如“企业内部研发知识库 + SQLite 工单查询”），提供混合召回与只读 SQL 查询工具，挂载到 <code class="code-inline">extensions_config.json</code>，配置 <code class="code-inline">routing.keywords</code> 实现延迟工具路由，观察 Lead Agent 自动派发 Subagent 并发检索与汇总。
+            </p>
+            <div class="star-box">
+              <strong>简历表达参考：</strong>基于 MCP 协议解耦企业内部检索与查库工具链，配合延迟工具发现（Tool Search）将单轮工具 Schema Prompt Token 消耗降低 XX%，支持主从多智能体并发调用并实现只读权限与超时隔离。
+            </div>
+          </div>
+
+          <div class="project-item">
+            <h3>改造 2：主从异构模型路由 + 自定义 Middleware 熔断与成本治理</h3>
+            <p>
+              利用 <code class="code-inline">subagents.agents.&lt;name&gt;.model</code> 配置“强推理模型做 Lead 规划 + 高性价比模型做 Subagent 并行执行”，并模仿 <code class="code-inline">agents/middlewares/</code> 编写一个自定义 <code class="code-inline">AgentMiddleware</code>（挂载至 <code class="code-inline">config.yaml → extensions.middlewares</code>），实现按轮次记录工具延迟、连续报错熔断降级和结构化 JSONL 审计日志。
+            </p>
+            <div class="star-box">
+              <strong>简历表达参考：</strong>在 LangGraph 多智能体编排中设计主从异构模型路由与自定义拦截中间件，结合 Token 预算封顶与循环检测，在保证任务完成率不下降的前提下将复杂多步任务推理成本降低 XX%、尾部超时率降低 XX%。
+            </div>
+          </div>
+
+          <div class="project-item">
+            <h3>改造 3：端到端自动化评测基准（Agent Eval Harness）</h3>
+            <p>
+              在 <code class="code-inline">scripts/</code> 下基于 <code class="code-inline">DeerFlowClient</code> 构建离线评测脚本：准备 20–30 条带标准工具路径与验收断言的任务（涵盖单步查文件、多步并发 Subagent 汇总、异常工具参数恢复、长对话摘要记忆），输出 CSV/JSON 报告对比 DeepSeek / Qwen / 豆包等模型在<strong>任务通过率、工具调用准确率、平均步数、Token 成本</strong>四个维度的量化差异。
+            </p>
+            <div class="star-box">
+              <strong>简历表达参考：</strong>搭建基于多维指标（工具命中率、端到端完成率、步数与 Token 成本）的自动化 Agent 回归评测流水线，用于指导 Prompt 迭代与国产模型选型，消除人工肉眼评测的主观偏差。
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. 面试高频追问自测 -->
+      <section class="section" id="interview-qa">
+        <div class="section-header">
+          <h2>五、2026 国内 Python Multi-Agent 岗位高频面试题自测</h2>
+          <p>先尝试自己口述回答，再点击展开对照 DeerFlow 源码级工程答案。</p>
+        </div>
+
+        <div class="qa-list">
+          <details class="qa-item">
+            <summary>
+              <span>1. 为什么生产环境很少直接用纯 ReAct，而要叠加 Middleware 和状态机？</span>
+              <span class="qa-tag">架构基础</span>
+            </summary>
+            <div class="qa-body">
+              <p><strong>考察点：</strong>是否踩过真实生产坑，能否从可控性、成本、容错三个维度回答。</p>
+              <ul>
+                <li><strong>死循环与失控成本：</strong>模型重复调用失败工具会持续烧 Token，需要 <code class="code-inline">LoopDetectionMiddleware</code> + <code class="code-inline">recursion_limit</code> + <code class="code-inline">ContextBudgetMiddleware</code> 硬停。</li>
+                <li><strong>上下文漂移：</strong>几十轮工具返回会冲淡初始指令，需要自动摘要压缩（<code class="code-inline">DeerFlowSummarizationMiddleware</code>）与结构化 Todo 锚点。</li>
+                <li><strong>状态可恢复：</strong>纯 while 循环挂了重头来，LangGraph Checkpointer 能做到节点级快照和人工审批挂起恢复。</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>
+              <span>2. Multi-Agent 中 Lead Agent 和 Subagent 的上下文应该共享还是隔离？怎么设计？</span>
+              <span class="qa-tag">多智能体核心</span>
+            </summary>
+            <div class="qa-body">
+              <p><strong>考察点：</strong>多智能体最核心的工程权衡——信息充分性与上下文污染的矛盾。</p>
+              <ul>
+                <li><strong>必须隔离执行过程：</strong>Subagent 在独立 Child Graph 中执行，几十次中间搜索/报错日志绝不直接写回主对话，防止污染 Lead Agent 注意力。</li>
+                <li><strong>按需传递快照：</strong>派发时通过 <code class="code-inline">ParentContextSnapshot</code> 只注入必要的父级摘要与目标参数。</li>
+                <li><strong>契约化回传：</strong>通过 <code class="code-inline">report_contract.py</code> 约束子代理返回精炼结论、引用路径和产物列表，主代理只需消化最终交付物。</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>
+              <span>3. 并行派发多个 Subagent 时，如何防止打爆厂商限流或把服务器资源耗尽？</span>
+              <span class="qa-tag">高并发治理</span>
+            </summary>
+            <div class="qa-body">
+              <p><strong>考察点：</strong>后端工程化能力（限流、配额、超时、取消传播）。</p>
+              <ul>
+                <li><strong>三层限流：</strong>模型层 RPM 准入控制（<code class="code-inline">request_admission</code>）、单次运行并发槽位与总数封顶（<code class="code-inline">SubagentLimitMiddleware</code> + <code class="code-inline">max_total_per_run</code>）、全局容量排队与超时拒绝（<code class="code-inline">subagents/capacity.py</code>）。</li>
+                <li><strong>单子代理硬预算：</strong>独立的 <code class="code-inline">max_turns</code>、<code class="code-inline">timeout_seconds</code> 与子代理 <code class="code-inline">token_budget</code>，到顶后优雅收敛而不是抛异常丢失已产出结果。</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>
+              <span>4. 工具调用中途被中断或报错，历史消息里留下悬空的 tool_calls 怎么办？</span>
+              <span class="qa-tag">边界容错</span>
+            </summary>
+            <div class="qa-body">
+              <p><strong>考察点：</strong>OpenAI/Anthropic 协议严格要求每个带 <code class="code-inline">tool_calls</code> 的 AIMessage 后面必须紧跟对应 <code class="code-inline">tool_call_id</code> 的 ToolMessage，否则下一轮请求直接 400 报错。</p>
+              <ul>
+                <li>DeerFlow 专门设计了 <code class="code-inline">DanglingToolCallMiddleware</code>：在发给模型前扫描消息序列，发现缺少对应 ToolMessage 的悬空调用时，自动补齐一条说明中断原因的合成 ToolMessage，实现对话自愈。</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>
+              <span>5. 系统接入了 50+ 个 MCP 工具，全都塞进 tools 参数会导致什么问题？怎么解？</span>
+              <span class="qa-tag">MCP 与 Context</span>
+            </summary>
+            <div class="qa-body">
+              <p><strong>考察点：</strong>大规模工具场景下的上下文膨胀与工具选择准确率下降问题。</p>
+              <ul>
+                <li><strong>痛点：</strong>Schema 本身占用上万 Token；同类工具过多会显著降低模型 Function Calling 选对工具的概率。</li>
+                <li><strong>解法（Deferred Tool Loading）：</strong>开启 <code class="code-inline">tool_search</code> 与 <code class="code-inline">DeferredToolFilterMiddleware</code>，首轮只暴露核心内置工具 + 轻量的工具索引搜索入口，按任务意图动态检索并加载所需 MCP 工具的定义。</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>
+              <span>6. Skills（SKILL.md）和 MCP Tool、RAG 有什么本质区别？</span>
+              <span class="qa-tag">架构选型</span>
+            </summary>
+            <div class="qa-body">
+              <p><strong>考察点：</strong>概念清晰度，避免把“知识”“能力”“流程规范”混为一谈。</p>
+              <ul>
+                <li><strong>MCP Tool：</strong>可执行的能力接口（动作手脚），解决“能做什么外部操作”。</li>
+                <li><strong>RAG：</strong>静态/动态事实知识检索（资料库），解决“查什么外部数据”。</li>
+                <li><strong>Skills（渐进式披露）：</strong>领域标准作业流程 SOP 与最佳实践指导（操作手册），解决“按什么步骤、避开什么坑去组合调用工具”。平时只放短描述在目录里，命中后才按需读全文。</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>
+              <span>7. 上下文摘要压缩（Summarization）最容易踩什么坑？</span>
+              <span class="qa-tag">Context Engineering</span>
+            </summary>
+            <div class="qa-body">
+              <p><strong>考察点：</strong>实战细节，而非背诵“摘要省 Token”。</p>
+              <ul>
+                <li><strong>切分点破坏 ToolCall 配对：</strong>压缩截断如果正好切在 AIMessage(tool_calls) 和 ToolMessage 之间会导致协议报错。</li>
+                <li><strong>丢失关键约束与文件路径：</strong>摘要 Prompt 必须显式保留用户原始目标、已修改文件路径、未完成 Todo 和失败教训。</li>
+                <li><strong>无 profile 的国产模型：</strong>第三方 OpenAI 兼容模型没有内置上下文上限元数据，必须在配置中显式声明 <code class="code-inline">context_window</code>，否则按比例触发的压缩会失效降级。</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>
+              <span>8. 为什么 Python 异步 Agent 后端特别强调禁止在事件循环里做阻塞 IO？</span>
+              <span class="qa-tag">Python 后端深度</span>
+            </summary>
+            <div class="qa-body">
+              <p><strong>考察点：</strong>区分“会写 Python 脚本”和“能写高并发后端服务”的分水岭。</p>
+              <ul>
+                <li>FastAPI + LangGraph 异步运行时共享单线程 <code class="code-inline">asyncio</code> 事件循环，如果在节点或中间件里同步读大文件、同步查 SQLite 或同步调 <code class="code-inline">requests</code>，会卡死同一进程内所有其他并发线程的 SSE 推流。</li>
+                <li>DeerFlow 甚至在 CI 里引入了 <code class="code-inline">blockbuster</code> 专门跑 <code class="code-inline">tests/blocking_io/</code> 门禁，强制将阻塞操作卸载到线程池（<code class="code-inline">asyncio.to_thread</code>）或异步驱动（<code class="code-inline">aiosqlite</code>/<code class="code-inline">httpx.AsyncClient</code>）。</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>
+              <span>9. Agent 的输出不是确定性的，你如何在工程上做测试与版本回归？</span>
+              <span class="qa-tag">可观测与 Eval</span>
+            </summary>
+            <div class="qa-body">
+              <p><strong>考察点：</strong>大厂最看重的工程闭环能力。</p>
+              <ul>
+                <li><strong>分层测试：</strong>① 离线单元测试（Mock LLM 返回固定 AIMessage/ToolCall，验证中间件、路由、容错与边界状态——如 DeerFlow 的 <code class="code-inline">make test</code>）；② 离线基准集在线评测（固定 20–50 条真实任务，统计工具轨迹匹配率、断言通过率、LLM-as-a-Judge 评分、耗时与 Token 成本）。</li>
+                <li><strong>全链路 Trace：</strong>通过 <code class="code-inline">trace_id</code> 贯穿 Lead Agent、Subagent 和 MCP 调用（对接 Langfuse），上线后将 Badcase 沉淀回回归测试集。</li>
+              </ul>
+            </div>
+          </details>
+
+          <details class="qa-item">
+            <summary>
+              <span>10. 让 Agent 执行 bash / 写代码时，怎么保障安全与隔离？</span>
+              <span class="qa-tag">沙箱与安全</span>
+            </summary>
+            <div class="qa-body">
+              <p><strong>考察点：</strong>企业落地安全红线意识。</p>
+              <ul>
+                <li><strong>执行隔离：</strong>开发阶段用 <code class="code-inline">LocalSandboxProvider</code> 做线程目录与虚拟路径映射，生产环境切换至容器级 <code class="code-inline">AioSandboxProvider</code> / E2B 沙箱，并通过执行租约（<code class="code-inline">sandbox/lease.py</code>）确保流结束或异常时释放资源。</li>
+                <li><strong>权限与输出防护：</strong>命令超时强杀（<code class="code-inline">bash_command_timeout</code>）、中间截断保留首尾报错信息防撑爆上下文、信任边界校验（防外部 Webhook / 非内部调用方伪造 <code class="code-inline">non_interactive</code> 跳过审批）。</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- 6. 国产厂商切换速查表 -->
+      <section class="section" id="providers">
+        <div class="section-header">
+          <h2>六、国产厂商 API 切换速查（已在 config.yaml 预置模板）</h2>
+          <p>只需取消 <code class="code-inline">config.yaml</code> 中对应厂商的注释，并在 <code class="code-inline">.env</code> 填写密钥，运行 <code class="code-inline">--model &lt;name&gt;</code> 即可零代码切换对比。</p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>厂商与模型</th>
+                <th>config.yaml 预设名称</th>
+                <th>.env 环境变量</th>
+                <th>学习期推荐定位</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>DeepSeek Chat</td>
+                <td><code class="code-inline">deepseek-chat</code>（默认）</td>
+                <td><code class="code-inline">DEEPSEEK_API_KEY</code></td>
+                <td>性价比极高、Tool Calling 稳定，日常调试首选</td>
+              </tr>
+              <tr>
+                <td>DeepSeek Reasoner</td>
+                <td><code class="code-inline">deepseek-reasoner</code></td>
+                <td><code class="code-inline">DEEPSEEK_API_KEY</code></td>
+                <td>体验 <code class="code-inline">PatchedChatDeepSeek</code> 思考模式与复杂拆解</td>
+              </tr>
+              <tr>
+                <td>阿里云百炼 Qwen</td>
+                <td><code class="code-inline">qwen-plus</code></td>
+                <td><code class="code-inline">DASHSCOPE_API_KEY</code></td>
+                <td>国内企业最常见组合，适合做跨模型评测对比</td>
+              </tr>
+              <tr>
+                <td>火山方舟 豆包</td>
+                <td><code class="code-inline">doubao-seed</code></td>
+                <td><code class="code-inline">VOLCENGINE_API_KEY</code></td>
+                <td>DeerFlow 官方重点适配模型，长上下文表现稳</td>
+              </tr>
+              <tr>
+                <td>智谱 GLM / Kimi</td>
+                <td><code class="code-inline">glm-4.5</code> / <code class="code-inline">kimi-k2</code></td>
+                <td><code class="code-inline">ZHIPU_API_KEY</code> / <code class="code-inline">MOONSHOT_API_KEY</code></td>
+                <td>标准 OpenAI 兼容接口，适合作为 Subagent 备选模型</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "deerflow_backend_learning_plan_v1";
+      const checkboxes = Array.from(document.querySelectorAll('input[type="checkbox"][data-task]'));
+      const totalPctEl = document.getElementById("totalPct");
+      const doneCounterEl = document.getElementById("doneCounter");
+      const progressFillEl = document.getElementById("progressFill");
+      const progressRoleEl = document.getElementById("progressRole");
+      const filterAllBtn = document.getElementById("filterAll");
+      const filterTodoBtn = document.getElementById("filterTodo");
+      const exportBtn = document.getElementById("exportBtn");
+      const resetBtn = document.getElementById("resetBtn");
+
+      let currentFilter = "all";
+
+      function loadState() {
+        try {
+          return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+        } catch {
+          return {};
+        }
+      }
+
+      function saveState(state) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch {
+          // 忽略无痕模式或受限环境存储异常
+        }
+      }
+
+      function applyFilter() {
+        document.querySelectorAll(".task-item").forEach((li) => {
+          const cb = li.querySelector('input[type="checkbox"]');
+          const shouldHide = currentFilter === "todo" && cb && cb.checked;
+          li.classList.toggle("hidden-by-filter", shouldHide);
+        });
+      }
+
+      function renderProgress() {
+        const total = checkboxes.length;
+        const done = checkboxes.filter((cb) => cb.checked).length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+
+        totalPctEl.textContent = pct + "%";
+        doneCounterEl.textContent = `已完成 ${done} / ${total} 项`;
+        progressFillEl.style.width = pct + "%";
+        progressFillEl.classList.toggle("complete", pct === 100);
+        progressRoleEl.setAttribute("aria-valuenow", String(pct));
+
+        checkboxes.forEach((cb) => {
+          const item = cb.closest(".task-item");
+          if (item) item.classList.toggle("checked", cb.checked);
+        });
+
+        // 更新 6 个阶段的完成计数和状态
+        for (let p = 1; p <= 6; p++) {
+          const phaseEl = document.querySelector(`.phase[data-phase="${p}"]`);
+          const badgeEl = document.querySelector(`[data-nav-phase="${p}"]`);
+          if (!phaseEl || !badgeEl) continue;
+          const phaseBoxes = Array.from(phaseEl.querySelectorAll('input[type="checkbox"][data-task]'));
+          const pDone = phaseBoxes.filter((b) => b.checked).length;
+          const pTotal = phaseBoxes.length;
+          badgeEl.textContent = `${pDone}/${pTotal}`;
+          const allDone = pTotal > 0 && pDone === pTotal;
+          badgeEl.classList.toggle("done", allDone);
+          phaseEl.classList.toggle("phase-done", allDone);
+        }
+
+        applyFilter();
+      }
+
+      // 初始化勾选状态
+      const initial = loadState();
+      checkboxes.forEach((cb) => {
+        cb.checked = Boolean(initial[cb.dataset.task]);
+        cb.addEventListener("change", () => {
+          const next = loadState();
+          next[cb.dataset.task] = cb.checked;
+          saveState(next);
+          renderProgress();
+        });
+      });
+
+      // 筛选切换
+      filterAllBtn.addEventListener("click", () => {
+        currentFilter = "all";
+        filterAllBtn.classList.add("active");
+        filterTodoBtn.classList.remove("active");
+        applyFilter();
+      });
+
+      filterTodoBtn.addEventListener("click", () => {
+        currentFilter = "todo";
+        filterTodoBtn.classList.add("active");
+        filterAllBtn.classList.remove("active");
+        applyFilter();
+      });
+
+      // 重置进度
+      resetBtn.addEventListener("click", () => {
+        if (!window.confirm("确定清空所有已勾选的学习进度吗？")) return;
+        saveState({});
+        checkboxes.forEach((cb) => {
+          cb.checked = false;
+        });
+        renderProgress();
+      });
+
+      // 导出 Markdown 打卡报告
+      exportBtn.addEventListener("click", async () => {
+        const lines = ["# DeerFlow 2.0 后端学习进度报告", ""];
+        document.querySelectorAll(".phase").forEach((phase) => {
+          const title = phase.querySelector(".phase-title")?.textContent?.trim() || "";
+          lines.push(`## ${title}`);
+          phase.querySelectorAll(".task-item").forEach((item) => {
+            const cb = item.querySelector('input[type="checkbox"]');
+            const txt = item.querySelector(".task-text")?.textContent?.trim() || "";
+            lines.push(`- [${cb && cb.checked ? "x" : " "}] ${txt}`);
+          });
+          lines.push("");
+        });
+        const report = lines.join("\n");
+        try {
+          await navigator.clipboard.writeText(report);
+          const orig = exportBtn.textContent;
+          exportBtn.textContent = "已复制 Markdown 报告";
+          setTimeout(() => {
+            exportBtn.textContent = orig;
+          }, 1800);
+        } catch {
+          window.prompt("复制以下 Markdown 进度报告：", report);
+        }
+      });
+
+      // 一键复制命令按钮
+      document.querySelectorAll(".copy-btn[data-copy]").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const text = btn.getAttribute("data-copy") || "";
+          try {
+            await navigator.clipboard.writeText(text);
+          } catch {
+            const ta = document.createElement("textarea");
+            ta.value = text;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand("copy");
+            document.body.removeChild(ta);
+          }
+          const orig = btn.textContent;
+          btn.textContent = "已复制";
+          btn.classList.add("copied");
+          setTimeout(() => {
+            btn.textContent = orig;
+            btn.classList.remove("copied");
+          }, 1400);
+        });
+      });
+
+      // 点击 SVG 架构模块平滑定位并高亮对应阶段
+      function jumpToPhase(targetId) {
+        const target = document.getElementById(targetId);
+        if (!target) return;
+        target.scrollIntoView({ behavior: "smooth", block: "start" });
+        target.classList.remove("flash-highlight");
+        void target.offsetWidth;
+        target.classList.add("flash-highlight");
+        setTimeout(() => target.classList.remove("flash-highlight"), 1600);
+      }
+
+      document.querySelectorAll(".arch-node[data-jump]").forEach((node) => {
+        node.addEventListener("click", () => jumpToPhase(node.getAttribute("data-jump")));
+        node.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            jumpToPhase(node.getAttribute("data-jump"));
+          }
+        });
+      });
+
+      // 滚动联动左侧导航高亮
+      const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+      const sections = navLinks
+        .map((a) => document.querySelector(a.getAttribute("href")))
+        .filter(Boolean);
+
+      if ("IntersectionObserver" in window && sections.length) {
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              const id = "#" + entry.target.id;
+              navLinks.forEach((a) => a.classList.toggle("active", a.getAttribute("href") === id));
+            });
+          },
+          { rootMargin: "-15% 0px -70% 0px", threshold: 0 }
+        );
+        sections.forEach((sec) => observer.observe(sec));
+      }
+
+      renderProgress();
+    })();
+  </script>
+</body>
+</html>
